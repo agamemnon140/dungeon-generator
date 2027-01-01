@@ -37,14 +37,16 @@ npm run vendor:srd # re-vendor SRD monster/item JSON (network)
 - Repo: **https://github.com/agamemnon140/dungeon-generator**
 - Live (GitHub Pages): **https://agamemnon140.github.io/dungeon-generator/** — installable as a PWA
   (Safari → Share → Add to Home Screen) with the red-dragon icon.
-- Pages serves the **`gh-pages` branch** (root). The available token lacks the `workflow` scope, so
-  GitHub Actions deploy isn't used; an Actions workflow is kept as
-  `docs/github-pages-deploy.yml.reference` for when a workflow-scoped token is available.
+- Pages serves the **`gh-pages` branch** (root). `.github/workflows/deploy.yml` builds on every
+  push to `main` (or by hand from the Actions tab) and publishes `dist/` there as a single fresh
+  commit, force-pushed, so the branch holds only the current site. Switching Pages to the
+  "GitHub Actions" source would allow an artifact-based deploy instead; that is a repository
+  setting and was not needed.
 - Vite `base` is `/dungeon-generator/` in build mode (root in dev) — keep this in sync with the repo
   name if it ever changes, or the Pages asset paths break.
 
-**Redeploy** after changes (build in the mirror, then publish `dist` to `gh-pages` via a local
-worktree so Google Drive isn't churned):
+**Manual redeploy** is only a fallback now (build in the mirror, then publish `dist` to `gh-pages`
+via a local worktree so Google Drive isn't churned):
 
 ```sh
 # 1) build (from the mirror)
@@ -57,7 +59,7 @@ cp -r $HOME/Documents/Claude/Dungeon/dist/. $HOME/Documents/Claude/ghpages/
 touch $HOME/Documents/Claude/ghpages/.nojekyll
 git -C $HOME/Documents/Claude/ghpages add -A
 git -C $HOME/Documents/Claude/ghpages commit -q -m "Deploy"
-git -C $HOME/Documents/Claude/ghpages push origin gh-pages
+git -C $HOME/Documents/Claude/ghpages push -f origin gh-pages
 git worktree remove $HOME/Documents/Claude/ghpages --force
 ```
 
